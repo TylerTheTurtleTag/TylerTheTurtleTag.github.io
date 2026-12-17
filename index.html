@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TurtleTag</title>
+<meta name="claude:search" content="Final project website for TurtleTag, a game of tag between an autonomous TurtleBot and a human-driven TurtleBot built on ROS 2. It walks through the introduction, design, implementation, results, conclusion, team and code, with system diagrams, equations and photos of the taped arena. A robotics course final report in the style of a project portfolio page.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbfbf6,#131b15);--ink:light-dark(#1c2419,#e6ebe1);--mute:light-dark(#5b6556,#a8b4a3);--tape:light-dark(#2f5d34,#9cc292);--deep:light-dark(#2f5d34,#1f3b24);--tapeband:light-dark(#e8eee0,#1b281d);--red:light-dark(#6b7a24,#c2cd77);--todo:light-dark(#9a6412,#e0b062);--line:light-dark(#dde3d4,#2b3a2d);--panel:light-dark(#f1f4ea,#18221a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.05;margin:0}
+h2{font-size:clamp(32px,4.4vw,48px);margin-bottom:.4em}h3{font-size:22px;line-height:1.2;margin:1.6em 0 .5em}
+p,li{max-width:70ch}a{color:var(--tape)}img{max-width:100%;display:block}
+.band{padding-block:clamp(36px,5vw,72px);padding-inline:max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.lede{font-size:19px;color:var(--mute);max-width:62ch}
+figure{margin:0}figure .pic{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px}figcaption{font-size:14px;color:var(--mute);margin-top:8px}
+.todo{border:2px dashed var(--todo);border-radius:10px;padding:18px;color:var(--mute);background:var(--panel)}.todo b{color:var(--todo)}
+pre,.scroll{overflow-x:auto}code{font-size:.9em;overflow-wrap:anywhere}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}th{font-family:"Space Grotesk",sans-serif;font-weight:600}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:clamp(20px,3vw,44px);align-items:start}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;font-weight:600;white-space:normal}.stack td:empty{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding-inline:max(5vw,16px)}
+nav .wrap{display:flex;gap:18px;align-items:center;min-height:56px}
+nav .brand{font:700 20px "Space Grotesk",sans-serif;color:var(--ink);text-decoration:none;flex:none}
+nav .scroll{display:flex;gap:4px;flex:1}
+nav .scroll a{flex:none;color:var(--ink);text-decoration:none;padding:12px 10px;font-size:15px;border-radius:8px}
+nav .scroll a:hover,nav .scroll a:focus-visible{background:var(--tapeband)}
+@media(max-width:900px){nav{position:static}}
+</style>
+<nav><div class="wrap">
+<a class="brand" href="#top">TurtleTag</a>
+<div class="scroll">
+<a href="#intro">Introduction</a><a href="#design">Design</a><a href="#implementation">Implementation</a><a href="#results">Results</a><a href="#conclusion">Conclusion</a><a href="#team">Team</a><a href="#materials">Materials</a>
+</div></div></nav>
+
+<style>
+.hero{background:var(--deep);color:#fff;padding-block:clamp(32px,5vw,64px)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,56px);align-items:center}
+.hero h1{font-size:clamp(42px,6.4vw,80px);letter-spacing:-.02em}
+.hero p{font-size:19px;margin:.8em 0;color:#eef3e9}
+.hero .meta{font-size:15px;color:#d3e0cc}
+.hero img{border-radius:12px;width:100%;aspect-ratio:4/3;object-fit:cover;box-shadow:0 20px 40px rgba(0,0,0,.25)}
+.btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+.btn{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:999px;font-weight:600;text-decoration:none;background:#fff;color:#24472a}
+.btn.alt{background:transparent;color:#fff;border:2px solid #fff}
+.btn:focus-visible{outline:3px solid #d8e3a4;outline-offset:2px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border-bottom:1px solid var(--line)}
+.stats div{background:var(--bg);padding:20px max(2vw,14px)}
+.stats b{display:block;font:700 clamp(26px,3.4vw,40px) "Space Grotesk",sans-serif;color:var(--red)}
+.stats span{font-size:14px;color:var(--mute)}
+@media(max-width:760px){.hero .wrap{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<header class="hero band" id="top"><div class="wrap">
+<div>
+<h1>TurtleTag</h1>
+<p>A real-time game of tag between Tyler, an autonomous TurtleBot, and a TurtleBot driven by a person. Tyler chases when he is “it”, runs when he isn’t, and switches roles the instant a tag lands.</p>
+<div class="meta">Team 41 · ME 206A · Fall 2026<br>James Ghirardo, Aaditya Hingoo, Leena Shafi, Samuel Tonies</div>
+<div class="btns"><a class="btn" href="#video">Watch the video</a><a class="btn alt" href="https://github.com/leena1122/TurtleTag">Code on GitHub</a></div>
+</div>
+<figure><img src="img/arena-robots.jpg" alt="Two TurtleBot robots inside a 2 by 2 metre arena marked with blue tape on office carpet"></figure>
+</div></header>
+<div class="stats">
+<div><b>2.0 × 2.0 m</b><span>taped arena, LiDAR-only sensing</span></div>
+<div><b>4</b><span>ROS 2 nodes: sense, plan, move, game</span></div>
+<div><b>0.30 m</b><span>tag radius; roles swap on contact</span></div>
+<div><b>0.16 / 0.20</b><span>m/s caps when pursuing / evading</span></div>
+</div>
+
+<style>
+.probs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px;margin-top:18px}
+.probs div{background:var(--panel);border-radius:10px;padding:16px 18px}
+.probs h4{margin:0 0 6px;font:600 17px "Space Grotesk",sans-serif}.probs p{margin:0;font-size:15px;color:var(--mute)}
+</style>
+<section class="band" id="intro"><div class="wrap">
+<h2>Introduction</h2>
+<div class="two">
+<div>
+<h3 style="margin-top:0">The end goal</h3>
+<p>We set out to play tag with a robot. Tyler, a TurtleBot, shares a 2 m × 2 m arena with a second TurtleBot that a person drives from a keyboard. Tyler starts as the pursuer. When the two robots come within 0.30 m of each other the referee scores a tag, the roles swap, and Tyler has to turn around and run from the robot he was just chasing. Matches are timed, scored and displayed in a terminal scoreboard, and Tyler can drive himself back to his starting mark between matches.</p>
+<p>Everything Tyler does is autonomous: he finds his opponent with his own LiDAR, plans a smooth path that stays inside the arena, and tracks it within the limits of his wheels.</p>
+</div>
+<div>
+<h3 style="margin-top:0">Where this is useful</h3>
+<p>Pursuit and evasion around a moving, unpredictable agent shows up across real robotics:</p>
+<ul>
+<li>Mobile robots in warehouses, hospitals and sidewalks that must keep clear of people who move on their own.</li>
+<li>Interception and escort: drones or ground robots that follow, shadow or intercept a target.</li>
+<li>Security and patrol robots tracking an intruder within a fenced area.</li>
+<li>Autonomous driving, where planners react to other vehicles and pedestrians in real time.</li>
+<li>Human–robot interaction and games, including robots for play, sports training and therapy.</li>
+</ul>
+</div>
+</div>
+<h3>Why it’s interesting: the problems we had to solve</h3>
+<div class="probs">
+<div><h4>Seeing the opponent</h4><p>There are no markers or external cameras. Tyler has to pick the other robot out of a raw 360° LiDAR scan while he himself is moving.</p></div>
+<div><h4>Knowing where he is</h4><p>The arena exists only as tape on the floor. Tyler places it from wheel odometry and a known start pose, so drift turns directly into error.</p></div>
+<div><h4>Two opposite behaviours</h4><p>Chasing and fleeing need different goals, and the switch happens live in the middle of motion.</p></div>
+<div><h4>Fleeing without getting cornered</h4><p>Running straight away from the opponent drives you into a wall. The evader has to reason about space it can reach first.</p></div>
+<div><h4>Smooth, feasible motion</h4><p>A differential-drive robot can’t move sideways, and its two wheels share one speed limit, so paths have to respect turn rate and wheel speed together.</p></div>
+<div><h4>A fair, safe game</h4><p>A referee must decide tags, give head starts, keep both robots in the arena and stop everything when sensing fails.</p></div>
+</div>
+</div></section>
+
+<style>
+#design{background:var(--tapeband)}
+.crit{display:grid;gap:10px;margin-top:10px}
+.crit div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:16px;background:var(--bg);border-radius:10px;padding:14px 18px}
+.crit b{font-family:"Space Grotesk",sans-serif;font-size:17px}
+.crit span{color:var(--mute);font-size:15px}
+@media(max-width:600px){.crit div{grid-template-columns:1fr;gap:4px}}
+#design table{background:var(--bg);border-radius:10px;overflow:hidden}
+</style>
+<section class="band" id="design"><div class="wrap">
+<h2>Design</h2>
+<p class="lede">Tyler runs a sense → plan → act pipeline, plus a referee that owns the rules.</p>
+
+<h3>Design criteria</h3>
+<div class="crit">
+<div><b>Play both roles</b><span>Pursue when “it”, evade otherwise, and switch roles live without stopping the system.</span></div>
+<div><b>Stay in the arena</b><span>Never plan a path across the 2 m × 2 m boundary, and recover if already near a wall.</span></div>
+<div><b>Drive smoothly</b><span>Respect the TurtleBot's limits: 0.22 m/s per wheel, 2 rad/s turn rate, forward-only driving.</span></div>
+<div><b>Fair game</b><span>Scored tags, head starts after each tag, a slower pursuer, a game clock and an automatic reset to the start mark.</span></div>
+<div><b>Fail safe</b><span>Stop the robot on stale pose, stale plan, lost opponent or bad data, rather than guess.</span></div>
+</div>
+
+<div class="two" style="margin-top:36px">
+<div>
+<h3 style="margin-top:0">The design we chose</h3>
+<p>The game is played in a taped 2.0 m × 2.0 m square. Tyler starts as pursuer from a fixed corner mark. Crossing the 0.30 m tag radius scores a point for the pursuer and swaps roles. The new evader gets a short head start while the new pursuer waits, and play resumes only once the robots are 1.25 × the tag radius (0.375 m) apart. The pursuer is always the slower robot: 0.16 m/s against the evader’s 0.20 m/s.</p>
+<p>On Tyler, four ROS 2 nodes divide the work:</p>
+<ul>
+<li><b>sense_opponent</b> filters the LiDAR scan to points inside the arena and takes their median as the opponent.</li>
+<li><b>path_planning_node</b> decides <i>where</i> to go: a Bézier curve toward the opponent when pursuing, or toward the best reachable cell of a score grid when evading.</li>
+<li><b>actuation_node</b> decides <i>how</i>: a point-offset tracking controller with speed limits.</li>
+<li><b>game_node</b> is the referee: state machine, roles, score, clock and reset.</li>
+</ul>
+<p>The human robot runs on its own ROS domain with a game-aware keyboard teleop that only listens to the referee.</p>
+</div>
+<figure><div class="pic"><img src="img/game-setup.png" alt="Arena diagram: Tyler as pursuer at 0.16 m/s with tag radius 0.30 m and hold radius 0.375 m; human evader moving at 0.20 m/s"></div><figcaption>Game set-up. The inner circle is the tag radius; play resumes after a tag once the robots are outside the dashed hold radius.</figcaption></figure>
+</div>
+
+<h3>Design choices and trade-offs</h3>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Choice</th><th>Instead of</th><th>Why</th><th>What it cost</th></tr></thead>
+<tbody>
+<tr><td>LiDAR median of in-arena points</td><td>Camera + ArUco tags, clustering, or tracking filters</td><td>Works with the sensor already on the robot, needs no markers, cheap enough to run on every scan</td><td>Assumes the arena holds nothing but the opponent; the median of surface returns is not the true centre; depends on good odometry</td></tr>
+<tr><td>Odometry + known start pose</td><td>SLAM or external localisation</td><td>No map or infrastructure; the arena is just tape</td><td>Drift accumulates over a match; a bad start placement shifts the whole arena</td></tr>
+<tr><td>Local Bézier curve, replanned at 10 Hz</td><td>Global or predictive planners</td><td>Smooth, starts along the current heading, easy to tune and fast</td><td>No lookahead about where the opponent will be</td></tr>
+<tr><td>Grid-scored evasion</td><td>Flee straight away from the opponent</td><td>Picks space Tyler can reach first and avoids corners</td><td>A heuristic with local maxima a skilled human can exploit</td></tr>
+<tr><td>Slower pursuer</td><td>Equal speeds</td><td>Pursuit turned out far easier than escape; this balances the game</td><td>Tyler’s chase is deliberately handicapped</td></tr>
+</tbody></table></div>
+
+<h3>How these choices hold up as engineering</h3>
+<div class="two">
+<div>
+<p><b>Robustness.</b> Every node fails toward stopping. Perception drops odometry older than 0.5 s, the planner publishes an empty path on any missing or invalid input, the controller stops on a stale or empty plan, and the referee goes to ERROR if the opponent range goes 10 s without an update. Paths are clipped at the arena boundary before they are timed, so the speed profile brings Tyler to rest at the edge. The weak point is that everything rests on odometry: drift moves the virtual arena, which can make walls look like the opponent or let Tyler leave the tape.</p>
+<p><b>Durability.</b> Speed and wheel limits are enforced twice (in the speed profile and again in the controller), so the motors are never asked for more than 0.22 m/s per wheel.</p>
+</div>
+<div>
+<p><b>Efficiency.</b> The whole stack is light Python with NumPy: a median over one scan, a ~1,500-cell grid search, and a cubic curve sampled every 2 cm. That comfortably runs at 10 Hz planning and 20 Hz control on a lab workstation.</p>
+<p><b>Maintainability.</b> Rules that two nodes must agree on, such as who may move and the end-of-game spin, live in one shared module. Arena size, start pose and speeds are launch arguments passed to every node that needs them.</p>
+</div>
+</div>
+</div></section>
+
+<style>
+.parts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px}
+.parts div{border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.parts b{display:block;font-family:"Space Grotesk",sans-serif}.parts span{font-size:15px;color:var(--mute)}
+.node{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:clamp(20px,3vw,44px);align-items:start;padding-block:28px;border-top:1px solid var(--line)}
+.node h3{margin-top:0}.node .file{font-size:14px;color:var(--mute)}
+.node.flip{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}.node.flip figure{order:-1}
+@media(max-width:820px){.node,.node.flip{grid-template-columns:1fr}.node.flip figure{order:0}}
+.eq{background:var(--panel);border-radius:10px;padding:14px 16px;overflow-x:auto;margin:12px 0}
+.steps{counter-reset:s;list-style:none;padding:0;display:grid;gap:10px;max-width:none}
+.steps li{counter-increment:s;display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;align-items:start;max-width:none}
+.steps li::before{content:counter(s);display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--deep);color:#fff;font:700 18px "Space Grotesk",sans-serif}
+.steps li div{padding-top:9px}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.flow span{background:var(--tapeband);border-radius:8px;padding:8px 12px;font-size:15px}
+.flow i{font-style:normal;color:var(--mute)}
+</style>
+<section class="band" id="implementation"><div class="wrap">
+<h2>Implementation</h2>
+
+<h3>Hardware</h3>
+<div class="two">
+<div>
+<p>We built no custom hardware. Both players are TurtleBots. They have a two-wheel differential-drive base with a 360° LiDAR on top and an onboard computer that runs the TurtleBot bringup (motor driver, odometry, scan). Our nodes run on a lab workstation and talk to Tyler over the network.</p>
+<p>The human’s robot wears a black top hat, which gives Tyler’s LiDAR a larger, more consistent surface to see. Tyler is the unmarked robot. The arena is blue painter’s tape on carpet, with Tyler’s start mark in one corner.</p>
+<div class="parts">
+<div><b>2 × TurtleBot</b><span>Tyler (autonomous) and the human-driven robot</span></div>
+<div><b>360° LiDAR</b><span>The TurtleBot’s built-in laser distance sensor; the only sensor Tyler uses besides wheel odometry</span></div>
+<div><b>Wheel encoders</b><span>Odometry via bringup; publishes <code>/odom</code> and <code>/tf</code></span></div>
+<div><b>Lab workstation</b><span>Ubuntu with ROS 2 Humble (in a distrobox); runs our four nodes and the teleop</span></div>
+<div><b>Black top hat</b><span>Worn by the human robot to improve LiDAR detection</span></div>
+<div><b>Blue tape</b><span>Marks the 2.0 m × 2.0 m arena and the start mark</span></div>
+</div>
+</div>
+<figure><img src="img/arena-showcase.jpg" alt="Overhead view of the taped arena with TurtleBots inside and team members around it" style="border-radius:10px"><figcaption>The arena from above, with both TurtleBots inside the tape.</figcaption></figure>
+</div>
+
+<h3>Software architecture</h3>
+<div class="two">
+<div>
+<p>Everything is one ROS 2 Python package, <code>tag_game</code>. A single launch file, <code>tag_test.launch.py</code>, starts the four nodes and passes the same arena size, start pose and speed limits to every node that needs them. TurtleBot bringup supplies <code>/odom</code>, <code>/scan</code> and <code>/tf</code> and consumes <code>/cmd_vel</code>.</p>
+<p>The referee publishes <code>/game/state</code> and each robot’s role on latched (transient-local) topics, so any node that starts late still hears the current state immediately. Commands go in on <code>/game/command</code>: <code>start</code>, <code>stop</code> or <code>reset</code>.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Node</th><th>Reads</th><th>Writes</th><th>Rate</th></tr></thead>
+<tbody>
+<tr><td>sense_opponent</td><td>/scan, /odom</td><td>/opponent_position, /range_to_opponent</td><td>each scan</td></tr>
+<tr><td>path_planning_node</td><td>/opponent_position, /tf, /game/state, /tyler/role</td><td>/tyler/plan</td><td>10 Hz</td></tr>
+<tr><td>actuation_node</td><td>/tyler/plan, /tf, /odom, /scan, state, role</td><td>/cmd_vel</td><td>20 Hz</td></tr>
+<tr><td>game_node</td><td>/range_to_opponent, /game/command, /odom</td><td>/game/state, roles, /game/score, /game/tag_event</td><td>20 Hz</td></tr>
+</tbody></table></div>
+</div>
+<figure><div class="pic"><img src="img/ros-graph.png" alt="ROS 2 graph: odom and scan feed sense_opponent, which feeds path_planning_node and game_node; the planner publishes tyler/plan to actuation_node, which publishes cmd_vel"></div><figcaption>ROS 2 graph. Blue boxes come from bringup; orange goes back to it.</figcaption></figure>
+</div>
+
+<div class="node flip">
+<figure><div class="pic"><img src="img/perception.png" alt="Perception diagram: LiDAR rays from Tyler to the opponent's hat; points outside the arena ignored; opponent position is the median of the remaining points"></div><figcaption>Points outside the arena are thrown away; the opponent is the median of what remains.</figcaption></figure>
+<div>
+<h3>Perception: sense_opponent</h3>
+<div class="file">sense_opponent.py</div>
+<p>Each scan point is turned into arena coordinates using Tyler’s odometry pose, placed in the arena by the known start pose. Points that land outside the 2 m square (walls, people, chairs) are discarded. Because the arena is otherwise empty, the remaining points belong to the opponent, and their median is a robust estimate of its position. The node publishes that point and the range to it. It refuses to publish if the odometry pose is older than 0.5 s.</p>
+<div class="eq">$$p_i^A = p_t^A + R(\theta)\begin{bmatrix} r_i\cos\alpha_i \\ r_i\sin\alpha_i\end{bmatrix},\qquad \hat p_o = \big[\operatorname{median}(x_i^A),\ \operatorname{median}(y_i^A)\big]^T$$</div>
+<figure><div class="pic"><img src="img/perception-frames.png" alt="Rays from Tyler in the arena frame; blue rays to the opponent are retained, red points outside the arena are rejected"></div><figcaption>Blue returns are kept, red are rejected.</figcaption></figure>
+</div>
+</div>
+
+<div class="node">
+<div>
+<h3>Pursuit planning</h3>
+<div class="file">path_planning_node.py · calculate_goal(), bezier_waypoints()</div>
+<p>When pursuing, the goal sits on the line to the opponent, up to 0.5 m ahead and 0.10 m short of it (so a pursuer that is already close holds still). A cubic Bézier curve joins Tyler to the goal: the first control point lies along his current heading and the last along the direction of the goal, so the path leaves the way he is facing and arrives pointed at the opponent. The curve is drawn for the axle centre and then shifted 8 cm forward to the point the controller steers.</p>
+<div class="eq">$$B(u)=(1-u)^3P_0+3(1-u)^2uP_1+3(1-u)u^2P_2+u^3P_3$$
+$$P_1=P_0+h\,e(\theta_0),\quad P_2=P_3-h\,e(\theta_g),\quad h=\tfrac{1}{3}\lVert P_3-P_0\rVert$$</div>
+<p>If the goal is more than 1.3 rad off Tyler’s heading, or behind him, the planner publishes a two-point “pivot” path instead and the controller turns in place first. Every path is cut where it would come within 3 cm of an arena wall.</p>
+</div>
+<figure><div class="pic"><img src="img/pursuit-bezier.png" alt="Bezier path from Tyler to the goal with p1 along the initial heading and p2 along the goal direction"></div><figcaption>p1 points along Tyler’s heading; p2 along the direction of the goal.</figcaption>
+<div class="pic" style="margin-top:14px"><img src="img/bezier-geometry.png" alt="Axle-centre Bezier from P0 to P3 with the offset goal 8 cm ahead"></div><figcaption>The axle follows the curve; the steered point ends on the goal.</figcaption></figure>
+</div>
+
+<div class="node flip">
+<figure><div class="pic"><img src="img/evasion-grid.png" alt="Score grid over the arena; cells Tyler reaches before the opponent are shaded blue by score, the best cell is starred"></div><figcaption>Blue cells are closer to Tyler (the evader) than to the opponent; darker is a better score.</figcaption></figure>
+<div>
+<h3>Evasion planning</h3>
+<div class="file">path_planning_node.py · safe_region_goal()</div>
+<p>Running straight away from the opponent ends in a wall, so the evader looks for space. The arena is split into a grid of ~5 cm cells, kept 4 cm off the walls. Only cells Tyler is closer to than the opponent count, since he can reach them first. Each is scored by its distance from the opponent, minus a penalty for being in a corner and a small penalty for how far Tyler would have to turn:</p>
+<div class="eq">$$S(c)=d_o-0.80\max\!\Big(0,\,1-\frac{d_{corner}}{0.60}\Big)-0.05\,\big|\mathrm{wrap}(\theta_{goal}-\theta_t)\big|$$</div>
+<p>The goal is up to 0.5 m along the line to the best cell, and the same Bézier method draws the path. To stop jitter (in a recorded run the goal flipped ~150° between two near-equal cells on 1–3 cm of sensor noise), Tyler keeps last cycle’s cell unless a new one beats it by more than 0.15 m.</p>
+</div>
+</div>
+
+<div class="node">
+<div>
+<h3>Speed</h3>
+<div class="file">path_planning_node.py · time_parameterise()</div>
+<p>Each path gets a timestamp per waypoint. The speed limit at each point comes from the curvature κ: the turn rate vκ must stay under 2 rad/s, and the faster wheel, v(1 + bκ), under 0.22 m/s. A forward pass limits acceleration, and a backward pass makes sure Tyler can slow before tight turns and stop at the end of the path. Because the path is rebuilt every cycle, each new profile starts at the speed the previous one prescribed for “now”; starting from rest every time kept the robot crawling.</p>
+<div class="eq">$$v_{lim}=\min\!\Big(v_{role},\ \frac{\omega_{max}}{|\kappa|},\ \frac{v_{wheel}}{1+b|\kappa|}\Big),\quad v_i\le\sqrt{v_{i\mp1}^2+2a_{max}\Delta s}$$</div>
+</div>
+<figure><div class="pic"><img src="img/speed-profile.png" alt="Illustrative speed profile: accelerate to the speed limit, dip for a tight turn, decelerate to zero at the end"></div><figcaption>Illustrative profile, not measured data.</figcaption></figure>
+</div>
+
+<div class="node flip">
+<figure><div class="pic"><img src="img/actuation.png" alt="Tyler steering a point 0.08 m ahead of the axle along trajectory waypoints; if the goal is more than 57 degrees off, he turns in place first"></div><figcaption>The controller steers a point 8 cm ahead of the axle. If the goal is more than ~57° off, Tyler turns in place first.</figcaption></figure>
+<div>
+<h3>Control: actuation_node</h3>
+<div class="file">actuation_node.py · point_offset_control(), clamp_twist()</div>
+<p>A differential-drive robot can’t move sideways, but a point a distance ℓ = 0.08 m ahead of its axle can move in any direction. Steering that point makes the kinematics invertible. The controller samples the timed path at the current time for a desired position and velocity, adds proportional feedback, and inverts:</p>
+<div class="eq">$$\begin{bmatrix}v\\\omega\end{bmatrix}=\begin{bmatrix}\cos\theta & \sin\theta\\ -\frac{\sin\theta}{\ell} & \frac{\cos\theta}{\ell}\end{bmatrix}\begin{bmatrix}\dot x_d+k_1(x_d-a)\\ \dot y_d+k_2(y_d-b)\end{bmatrix}$$</div>
+<p>Commands are then scaled down by a single common factor until speed, turn rate (2 rad/s) and the faster wheel (0.22 m/s) are all within limits, which keeps the curvature of the arc. It drives forward only. It moves only when the game allows it, and publishes zero velocity on a stale plan (older than 0.5 s), a missing pose or a plan in the wrong frame. At the end of a game it spins two full turns, in sync with the human robot.</p>
+</div>
+</div>
+
+<div class="node" style="grid-template-columns:1fr">
+<div>
+<h3>The referee: game_node</h3>
+<div class="file">game_node.py</div>
+<p>A state machine running at 20 Hz. Launch or <code>start</code> begins a 5 s countdown; the evader then gets a head start (HOLD), and PLAYING begins. In PLAYING, a range below the tag radius is a TAG: the pursuer scores, the buzzer sounds on Tyler, roles swap, and SEPARATING waits until the robots have been at least 0.375 m apart for 0.25 s. A shorter 1 s head start follows, and play resumes. The 75 s game clock runs only during play, pausing for tags. When it hits zero the game ends, both robots spin, and a summary prints. Losing the range for 10 s, or a failed reset, goes to ERROR, where everything stops.</p>
+</div>
+<figure><div class="scroll"><div class="pic" style="min-width:760px"><img src="img/state-machine.png" alt="Game state machine: IDLE, COUNTDOWN, HOLD, PLAYING, TAG, SEPARATING, GAME_OVER, ERROR and RESETTING with transitions"></div></div><figcaption>Game states. Green is where the game clock runs; dashed red is the fault path.</figcaption></figure>
+</div>
+
+<div class="two" style="padding-top:28px;border-top:1px solid var(--line)">
+<div>
+<h3 style="margin-top:0">Return home (reset)</h3>
+<div class="file" style="font-size:14px;color:var(--mute)">game_node.py · actuation_node.py · ReturnHome</div>
+<p>Sending <code>reset</code> drives Tyler back to his start mark. The home pose is armed only if the first match began with odometry reading zero, so Tyler never “returns” to an arbitrary spot. The controller turns, drives at no more than 0.08 m/s and turns again, checking every command against the arena walls and a swept-footprint test on fresh LiDAR points. It finishes only when position is within 0.025 m and heading within 0.07 rad in both odometry and TF, while still, for 0.25 s. The referee checks this again before accepting, and gives up after 90 s.</p>
+<div class="flow"><span>reset command</span><i>→</i><span>navigate home ≤ 0.08 m/s</span><i>→</i><span>align heading</span><i>→</i><span>settle and report</span></div>
+</div>
+<div>
+<h3 style="margin-top:0">Human teleop</h3>
+<div class="file" style="font-size:14px;color:var(--mute)">human_teleop.py</div>
+<p>A hold-to-drive keyboard teleop (w/a/s/d/x plus diagonals) for the human robot. It publishes <code>cmd_vel</code> on its own ROS domain and opens a second, listen-only connection to Tyler’s domain to read the game state and its role. That lets it apply the same rules as Tyler: slower speeds (0.16 m/s) while pursuing, no movement when the game says to hold still, and the synchronized end-of-game spin. It warns if both domains are the same.</p>
+<h3>Launch file and tools</h3>
+<p><code>tag_test.launch.py</code> takes 16 tunable arguments (arena size, start pose, speeds, tag radius, timings, evasion weights) plus <code>player:=</code> for the scoreboard name, <code>record:=true</code> to record a rosbag of all game topics, and <code>quiet:=false</code> for debugging. <code>mock_range_publisher.py</code> fakes the opponent range so the referee can be tested on a laptop with no robots.</p>
+</div>
+</div>
+
+<h3>How the complete system works</h3>
+<ol class="steps">
+<li><div><b>Set up.</b> Place Tyler on his start mark and bring up both robots. Each runs TurtleBot bringup on its own ROS domain.</div></li>
+<li><div><b>Launch.</b> On the workstation, <code>ros2 launch tag_game tag_test.launch.py</code> starts the four nodes; the human runs <code>human_teleop</code> in a second terminal.</div></li>
+<li><div><b>Countdown.</b> Once odometry is fresh, the referee arms Tyler’s home pose, announces the match and counts down from 5.</div></li>
+<li><div><b>Sense.</b> Every scan, sense_opponent places the LiDAR points in the arena, keeps those inside, and publishes the opponent’s position and range.</div></li>
+<li><div><b>Plan.</b> At 10 Hz the planner reads Tyler’s role, picks a pursuit or evasion goal, draws a Bézier path, clips it to the arena and gives it a speed profile.</div></li>
+<li><div><b>Act.</b> At 20 Hz the controller samples the path at the current time, computes v and ω, applies limits and publishes <code>cmd_vel</code>.</div></li>
+<li><div><b>Tag.</b> When the range drops below 0.30 m, the referee scores the tag, beeps, swaps roles, waits for separation and a head start, and play resumes with Tyler’s behaviour flipped.</div></li>
+<li><div><b>Finish.</b> At 0:00 both robots spin and the scoreboard prints the winner and every tag. <code>start</code> plays again; <code>reset</code> sends Tyler home first.</div></li>
+</ol>
+</div></section>
+
+<style>
+#results{background:var(--panel)}
+.video{aspect-ratio:16/9;display:grid;place-items:center;text-align:center}
+.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;margin-top:14px}
+.gallery .todo{aspect-ratio:4/3;display:grid;place-items:center;text-align:center}
+</style>
+<section class="band" id="results"><div class="wrap">
+<h2>Results</h2>
+<div class="two">
+<div>
+<h3 style="margin-top:0">What Tyler does</h3>
+<p>In the final system Tyler plays a complete, timed match of tag against a human driver with no intervention:</p>
+<ul>
+<li>Detects and follows the human robot with LiDAR alone.</li>
+<li>Chases along smooth curves, turning in place when the opponent is behind him.</li>
+<li>Flips to evasion the moment he is tagged and heads for open space he can reach first, avoiding corners.</li>
+<li>Stays within the taped arena by cutting paths at the boundary.</li>
+<li>Waits out head starts and separation, keeps score, beeps on tags and spins at the end of the match.</li>
+<li>Drives himself back to the start mark on command.</li>
+</ul>
+</div>
+<div id="video">
+<div class="todo video"><div><b>Video placeholder</b><br>Embed or link the project video here: the purpose of the project and TurtleTag in action.</div></div>
+</div>
+</div>
+</div>
+</div></section>
+
+<style>
+.met{display:grid;gap:8px;margin:12px 0}
+.met div{display:grid;grid-template-columns:110px minmax(0,1fr);gap:14px;align-items:baseline;border-bottom:1px solid var(--line);padding:10px 0}
+.met em{font-style:normal;font-weight:600;font-size:14px;border-radius:999px;padding:3px 10px;text-align:center}
+.met .y{background:var(--tapeband);color:var(--tape)}.met .p{background:light-dark(#f2f0dc,#2a2a18);color:light-dark(#6b6a1c,#d2cf86)}.met .n{background:light-dark(#f6ece0,#2e2418);color:var(--todo)}
+</style>
+<section class="band" id="conclusion"><div class="wrap">
+<h2>Conclusion</h2>
+<div class="two">
+<div>
+<h3 style="margin-top:0">How well we met our criteria</h3>
+<div class="met">
+<div><em class="y">Met</em><span>Pursue and evade, switching roles live on every tag.</span></div>
+<div><em class="y">Met</em><span>Drive smoothly within wheel, speed and turn-rate limits.</span></div>
+<div><em class="y">Met</em><span>Full game: countdown, head starts, scoring, clock, end-of-game spin and reset.</span></div>
+<div><em class="y">Met</em><span>Stay in the arena: paths are clipped at the walls.</span></div>
+</div>
+</div>
+<div>
+<h3 style="margin-top:0">Difficulties</h3>
+<ul>
+<li><b>Pursuit is easier than escape.</b> Chasing proved much easier than getting away, so we capped the pursuer at 0.16 m/s against the evader’s 0.20.</li>
+<li><b>Predictive planning didn’t survive hardware.</b> Our sampling planner passed its offline tests but stuttered, stalled and ran slowly on the real robots.</li>
+<li><b>Odometry error.</b> Drift moves the virtual arena, which can make walls look like the opponent or let Tyler leave it.</li>
+<li><b>Self-inflicted problems.</b> Poorly worded warnings had us chasing problems that weren’t there, and several nodes overlapped in scope (for example collision stopping) with different parameters.</li>
+</ul>
+</div>
+</div>
+<div>
+<h3>With more time</h3>
+<ul>
+<li>Use the Logitech camera and ArUco tags for drift-free pose and opponent identity.</li>
+<li>Track the opponent with a filter that predicts motion, and revisit predictive planning.</li>
+<li>Add obstacles to the arena and plan around them.</li>
+<li>Support arenas of other shapes.</li>
+<li>Run fully autonomous matches: two Tylers playing each other.</li>
+</ul>
+</div>
+</div></section>
+
+<style>
+#team{background:var(--deep);color:#fff}
+#team .lede{color:#dde8d6}
+.people{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:16px;margin-top:20px}
+.people article{background:var(--bg);color:var(--ink);border-radius:12px;padding:20px}
+.people h3{margin:0 0 10px;font-size:22px}
+.people .todo{padding:12px;font-size:15px;margin-top:10px}
+</style>
+<section class="band" id="team"><div class="wrap">
+<h2>Team</h2>
+<p class="lede">Team 41, ME 206A, Fall 2026. And Tyler the TurtleBot, our most valuable player.</p>
+<div class="people">
+<article><h3>James Ghirardo</h3><div class="todo"><b>Bio:</b> to add</div><div class="todo"><b>Contributions:</b> to add</div></article>
+<article><h3>Aaditya Hingoo</h3><div class="todo"><b>Bio:</b> to add</div><div class="todo"><b>Contributions:</b> to add</div></article>
+<article><h3>Leena Shafi</h3><div class="todo"><b>Bio:</b> to add</div><div class="todo"><b>Contributions:</b> to add</div></article>
+<article><h3>Samuel Tonies</h3><div class="todo"><b>Bio:</b> to add</div><div class="todo"><b>Contributions:</b> to add</div></article>
+</div>
+</div></section>
+
+<style>
+.files td:first-child{white-space:nowrap}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.links a{display:block;border:1px solid var(--line);border-radius:10px;padding:14px 16px;text-decoration:none;color:var(--ink)}
+.links a:hover,.links a:focus-visible{border-color:var(--tape)}
+.links b{display:block;font-family:"Space Grotesk",sans-serif;color:var(--tape)}.links span{font-size:15px;color:var(--mute)}
+</style>
+<section class="band" id="materials"><div class="wrap">
+<h2>Additional materials</h2>
+<div class="links">
+<a href="https://github.com/leena1122/TurtleTag"><b>GitHub repository</b><span>leena1122/TurtleTag: all code, launch file and demo commands</span></a>
+<a href="https://github.com/leena1122/TurtleTag/blob/main/DEMO.txt"><b>Demo commands</b><span>Build, bringup, launch and game controls, step by step</span></a>
+<a href="https://github.com/leena1122/TurtleTag/blob/main/src/tag_game/launch/tag_test.launch.py"><b>Launch file</b><span>tag_test.launch.py with all tunable arguments</span></a>
+</div>
+
+<!-- CAD models: to be added -->
+
+<h3>Data sheets</h3>
+<div class="links">
+<a href="https://emanual.robotis.com/docs/en/platform/turtlebot3/features/"><b>TurtleBot</b><span>Specifications, dimensions and components (ROBOTIS e-Manual)</span></a>
+<a href="https://emanual.robotis.com/docs/en/platform/turtlebot3/appendix_lds_01/"><b>LDS-01 LiDAR</b><span>360° laser distance sensor (check which LDS version your robots carry)</span></a>
+<a href="https://emanual.robotis.com/docs/en/dxl/x/xl430-w250/"><b>Dynamixel XL430-W250</b><span>Wheel actuators</span></a>
+<a href="https://emanual.robotis.com/docs/en/parts/controller/opencr10/"><b>OpenCR 1.0</b><span>Motor and sensor control board</span></a>
+</div>
+
+<h3>More videos, images and data</h3>
+<div class="todo"><b>To add:</b> extra videos and photos?</div>
+</div></section>
+
+<style>
+footer{border-top:1px solid var(--line);padding:24px max(5vw,16px);font-size:14px;color:var(--mute)}
+</style>
+<footer><div class="wrap">TurtleTag · Team 41 · ME 206A, Fall 2026 · <a href="https://github.com/leena1122/TurtleTag">github.com/leena1122/TurtleTag</a></div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script>
+{
+const base='https://github.com/leena1122/TurtleTag/blob/main/src/tag_game/';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const tb=document.querySelector('.files tbody');
+if(tb&&typeof files!=='undefined')tb.innerHTML=files.map(([f,d,n])=>{
+  const link=f.includes(',')?esc(f):`<a href="${base+esc(f)}"><code>${esc(f.split('/').pop())}</code></a>`;
+  return `<tr><td>${link}</td><td>${esc(d)}</td><td>${n??''}</td></tr>`}).join('');
+try{renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true}],throwOnError:false})}catch(e){}
+}
+</script>
+</body>
+</html>
