@@ -225,3 +225,6 @@ __marimo__/
 # OS junk files
 .DS_Store
 Thumbs.db
+
+# Local plan file (not published)
+PLAN.md

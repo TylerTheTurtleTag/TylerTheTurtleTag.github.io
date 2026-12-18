@@ -114,6 +114,80 @@ nav .scroll a:hover,nav .scroll a:focus-visible{background:var(--tapeband)}
 <div><h4>Smooth, feasible motion</h4><p>A differential-drive robot can’t move sideways, and its two wheels share one speed limit, so paths have to respect turn rate and wheel speed together.</p></div>
 <div><h4>A fair, safe game</h4><p>A referee must decide tags, give head starts, keep both robots in the arena and stop everything when sensing fails.</p></div>
 </div>
+<style>
+.tt-lede{color:var(--mute);margin:0 0 14px}
+.tt{display:grid;grid-template-columns:minmax(0,11fr) minmax(0,10fr);gap:clamp(16px,2.4vw,32px);align-items:start}
+@media(max-width:860px){.tt{grid-template-columns:minmax(0,1fr)}}
+.tt-stage{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;background:#45403a;container-type:inline-size;box-shadow:0 12px 30px rgba(0,0,0,.2)}
+.tt-stage canvas{display:block;width:100%;height:100%}
+.tt-hud{position:absolute;inset:0;pointer-events:none;color:#fff;font-family:"Space Grotesk",Inter,sans-serif}
+.tt-bar{position:absolute;inset:0 0 auto;display:flex;justify-content:space-between;align-items:center;gap:6px;padding:1.6cqi}
+.tt-bar>div{display:flex;align-items:center;gap:1.4cqi;background:rgba(10,14,10,.66);border-radius:9px;padding:.7cqi 1.8cqi;line-height:1.1;white-space:nowrap}
+.tt-clock b,.tt-score>b{font-size:clamp(16px,4.4cqi,30px);font-variant-numeric:tabular-nums}
+.tt-clock small{font:500 clamp(9px,2cqi,12px) Inter,sans-serif;color:#f2d15c}
+.tt-clock span{font:600 clamp(9px,2.1cqi,13px) Inter,sans-serif;letter-spacing:.06em;color:#cfd8ca}
+.tt-score span{display:flex;align-items:center;gap:1cqi}.tt-score span:last-child{flex-direction:row-reverse}
+.tt-score span b{font-size:clamp(11px,2.7cqi,17px)}
+.tt-score i{font:600 clamp(9px,1.9cqi,12px) Inter,sans-serif;text-transform:uppercase;letter-spacing:.06em;padding:1px 6px;border-radius:999px;background:rgba(255,255,255,.15)}
+.tt-score i[data-role=pursuer]{background:#b22820}.tt-score i[data-role=evader]{background:#206e34}
+@container (max-width:520px){.tt-score i,.tt-clock span{display:none}}
+.tt-big{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;gap:1cqi;padding:0 6cqi}
+.tt-big b{font-size:clamp(44px,17cqi,132px);line-height:1;letter-spacing:-.02em;text-shadow:0 4px 24px rgba(0,0,0,.6)}
+.tt-big b[data-kind=tag]{color:#ff5a4e}.tt-big b[data-kind=go]{color:#6ee07a}
+.tt-big span{font:600 clamp(14px,4cqi,26px) Inter,sans-serif;text-shadow:0 2px 10px rgba(0,0,0,.85)}
+.tt-big b:empty,.tt-big span:empty{display:none}
+.tt-hint{position:absolute;left:50%;bottom:2.4cqi;transform:translateX(-50%);width:max-content;max-width:92%;background:rgba(10,14,10,.7);border-radius:999px;padding:1cqi 3cqi;font:500 clamp(12px,2.8cqi,16px) Inter,sans-serif;text-align:center}
+.tt-side{display:grid;gap:12px}
+.tt-keys{display:grid;gap:2px}
+.tt-keys svg{width:100%;max-width:330px;height:auto;touch-action:none;user-select:none;-webkit-user-select:none;font-family:"Space Grotesk",Inter,sans-serif}
+.tt-keys .k{cursor:pointer}
+.tt-keys rect{fill:var(--panel);stroke:var(--line);stroke-width:2}
+.tt-keys .c{fill:var(--ink);font-size:26px;font-weight:700}
+.tt-keys .l{fill:var(--mute);font:500 12.5px Inter,sans-serif}
+.tt-keys .k.on rect{fill:var(--tape);stroke:var(--tape)}.tt-keys .k.on text{fill:var(--bg)}
+.tt-keys.wait .k:not(.stop){opacity:.4}
+.tt-status{display:block;font:12.5px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--panel);border-radius:8px;padding:8px 10px;white-space:pre-wrap;min-height:3.1em}
+.tt-btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tt-btns button{min-height:40px;padding:0 15px;border-radius:999px;border:1.5px solid var(--tape);background:transparent;color:var(--tape);font:600 14px Inter,sans-serif;cursor:pointer}
+.tt-btns button.pri{background:var(--tape);color:var(--bg)}
+.tt-btns button[aria-pressed=true]{background:var(--tapeband)}
+.tt-btns button:focus-visible,.tt-btns input:focus-visible,.tt-term:focus-visible{outline:3px solid var(--tape);outline-offset:2px}
+.tt-btns label{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--mute)}
+.tt-btns input{width:8.5em;min-height:38px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:0 9px;font:inherit;font-size:15px}
+.tt-legend{margin:0;font-size:13.5px;color:var(--mute)}
+.tt-term{margin:0;height:280px;overflow:auto;background:#0d120e;color:#d6dfd1;border-radius:10px;padding:10px 12px;font:12px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre}
+.tt-term .b{font-weight:700;color:#fff}.tt-term .r{color:#ff6b62}.tt-term .g{color:#6ee07a}.tt-term .y{color:#f2d15c}.tt-term .d{color:#7d8a78}
+.tt-live{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+</style>
+<h3 id="play">Play TurtleTag</h3>
+<p class="tt-lede">You drive the robot in the top hat. Tyler runs the same pursuit, evasion and referee logic as the real robots.</p>
+<div class="tt" id="tt">
+<div class="tt-stage">
+<canvas id="tt-canvas" role="img" aria-label="Aerial view of the 2 m by 2 m taped arena with Tyler, a plain TurtleBot, and your TurtleBot wearing a top hat"></canvas>
+<div class="tt-hud" aria-hidden="true">
+<div class="tt-bar">
+<div class="tt-clock"><b id="tt-clock">1:15</b><small id="tt-paused"></small><span id="tt-state">IDLE</span></div>
+<div class="tt-score"><span><b id="tt-na">Tyler</b><i id="tt-ra">idle</i></span><b id="tt-sc">0 – 0</b><span><b id="tt-nb">Human</b><i id="tt-rb">idle</i></span></div>
+</div>
+<div class="tt-big"><b id="tt-big"></b><span id="tt-bigsub"></span></div>
+<div class="tt-hint" id="tt-hint"></div>
+</div>
+</div>
+<div class="tt-side">
+<figure class="tt-keys"><svg viewBox="0 0 296 292" role="img" aria-label="Keyboard controls, the same as the robot teleop: q w e, a s d, z x c. w and x drive forward and backward, a and d turn in place, q and e drive forward while turning, z and c drive backward while turning, s or space stops."><g class="k" data-key="q" role="button" aria-label="q: forward while turning left"><rect x="2" y="2" width="92" height="72" rx="12"/><text class="c" x="48" y="36" text-anchor="middle">q</text><text class="l" x="48" y="60" text-anchor="middle">fwd + left</text></g><g class="k" data-key="w" role="button" aria-label="w: forward"><rect x="102" y="2" width="92" height="72" rx="12"/><text class="c" x="148" y="36" text-anchor="middle">w</text><text class="l" x="148" y="60" text-anchor="middle">forward</text></g><g class="k" data-key="e" role="button" aria-label="e: forward while turning right"><rect x="202" y="2" width="92" height="72" rx="12"/><text class="c" x="248" y="36" text-anchor="middle">e</text><text class="l" x="248" y="60" text-anchor="middle">fwd + right</text></g><g class="k" data-key="a" role="button" aria-label="a: turn left in place"><rect x="2" y="82" width="92" height="72" rx="12"/><text class="c" x="48" y="116" text-anchor="middle">a</text><text class="l" x="48" y="140" text-anchor="middle">turn left</text></g><g class="k stop" data-key="s" role="button" aria-label="s: stop now"><rect x="102" y="82" width="92" height="72" rx="12"/><text class="c" x="148" y="116" text-anchor="middle">s</text><text class="l" x="148" y="140" text-anchor="middle">stop</text></g><g class="k" data-key="d" role="button" aria-label="d: turn right in place"><rect x="202" y="82" width="92" height="72" rx="12"/><text class="c" x="248" y="116" text-anchor="middle">d</text><text class="l" x="248" y="140" text-anchor="middle">turn right</text></g><g class="k" data-key="z" role="button" aria-label="z: backward while turning"><rect x="2" y="162" width="92" height="72" rx="12"/><text class="c" x="48" y="196" text-anchor="middle">z</text><text class="l" x="48" y="220" text-anchor="middle">back + left</text></g><g class="k" data-key="x" role="button" aria-label="x: backward"><rect x="102" y="162" width="92" height="72" rx="12"/><text class="c" x="148" y="196" text-anchor="middle">x</text><text class="l" x="148" y="220" text-anchor="middle">back</text></g><g class="k" data-key="c" role="button" aria-label="c: backward while turning"><rect x="202" y="162" width="92" height="72" rx="12"/><text class="c" x="248" y="196" text-anchor="middle">c</text><text class="l" x="248" y="220" text-anchor="middle">back + right</text></g><g class="k stop" data-key=" " role="button" aria-label="space: stop now"><rect x="2" y="242" width="292" height="48" rx="12"/><text class="l" x="148" y="271" text-anchor="middle">space · stop</text></g></svg>
+<figcaption>Hold a key to drive the TurtleBot. Let go to stop. Speed drops automatically while you are the pursuer.</figcaption></figure>
+<output class="tt-status" id="tt-status"></output>
+<div class="tt-btns">
+<button type="button" class="pri" data-cmd="start">Start</button><button type="button" data-cmd="stop">Stop</button><button type="button" data-cmd="reset">Reset</button>
+<button type="button" id="tt-view" aria-pressed="false">Show Tyler’s view</button><button type="button" id="tt-sound" aria-pressed="true">Sound on</button>
+<label>Your name <input id="tt-name" value="Human" maxlength="16" autocomplete="off" spellcheck="false"></label>
+</div>
+<p class="tt-legend" id="tt-legend" hidden>Red lines: Tyler’s LiDAR beams. Green dots: hits inside the tape, which he keeps. Grey dots: hits outside it, which he ignores. Yellow cross: their median, where he thinks you are. Orange: the path he is tracking. Dashed ring: the 0.30 m tag radius. Shaded cells, while he runs: how safe each spot is, with his goal outlined.</p>
+<pre class="tt-term" id="tt-term" tabindex="0" aria-label="Referee output from game_node"></pre>
+<p class="tt-live" id="tt-live" aria-live="polite"></p>
+</div>
+</div>
+<script type="module" src="game/ui.js"></script>
 </div></section>
 
 <style>
