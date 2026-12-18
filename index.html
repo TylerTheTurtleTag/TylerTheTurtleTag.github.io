@@ -201,14 +201,14 @@ nav .scroll a:hover,nav .scroll a:focus-visible{background:var(--tapeband)}
 <h3>Hardware</h3>
 <div class="two">
 <div>
-<p>We built no custom hardware. Both players are TurtleBots. They have a two-wheel differential-drive base with a 360° LiDAR on top and an onboard computer that runs the TurtleBot bringup (motor driver, odometry, scan). Our nodes run on a lab workstation and talk to Tyler over the network.</p>
-<p>The human’s robot wears a black top hat, which gives Tyler’s LiDAR a larger, more consistent surface to see. Tyler is the unmarked robot. The arena is blue painter’s tape on carpet, with Tyler’s start mark in one corner.</p>
+<p>We designed no custom hardware. Both players are TurtleBot3 Burgers: a two-wheel differential-drive base with a 360° LiDAR on top and an onboard computer that runs the TurtleBot bringup (motor driver, odometry, scan). Our nodes run on a lab workstation and talk to Tyler over the network.</p>
+<p>The human’s robot wears a black top hat, which gives Tyler’s LiDAR a larger, more consistent surface to see. We 3D-printed the hat from a community model on GrabCAD, credited under <a href="#cad">CAD models</a>. Tyler is the unmarked robot. The arena is blue painter’s tape on carpet, with Tyler’s start mark in one corner.</p>
 <div class="parts">
-<div><b>2 × TurtleBot</b><span>Tyler (autonomous) and the human-driven robot</span></div>
+<div><b>2 × TurtleBot3 Burger</b><span>Tyler (autonomous) and the human-driven robot</span></div>
 <div><b>360° LiDAR</b><span>The TurtleBot’s built-in laser distance sensor; the only sensor Tyler uses besides wheel odometry</span></div>
 <div><b>Wheel encoders</b><span>Odometry via bringup; publishes <code>/odom</code> and <code>/tf</code></span></div>
 <div><b>Lab workstation</b><span>Ubuntu with ROS 2 Humble (in a distrobox); runs our four nodes and the teleop</span></div>
-<div><b>Black top hat</b><span>Worn by the human robot to improve LiDAR detection</span></div>
+<div><b>3D-printed top hat</b><span>Printed from a GrabCAD model and worn by the human robot to improve LiDAR detection</span></div>
 <div><b>Blue tape</b><span>Marks the 2.0 m × 2.0 m arena and the start mark</span></div>
 </div>
 </div>
@@ -328,7 +328,7 @@ $$P_1=P_0+h\,e(\theta_0),\quad P_2=P_3-h\,e(\theta_g),\quad h=\tfrac{1}{3}\lVert
 
 <style>
 #results{background:var(--panel)}
-.video{aspect-ratio:16/9;display:grid;place-items:center;text-align:center}
+.video{aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#000}.video iframe{display:block;width:100%;height:100%;border:0}
 .gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;margin-top:14px}
 .gallery .todo{aspect-ratio:4/3;display:grid;place-items:center;text-align:center}
 </style>
@@ -348,10 +348,17 @@ $$P_1=P_0+h\,e(\theta_0),\quad P_2=P_3-h\,e(\theta_g),\quad h=\tfrac{1}{3}\lVert
 </ul>
 </div>
 <div id="video">
-<div class="todo video"><div><b>Video placeholder</b><br>Embed or link the project video here: the purpose of the project and TurtleTag in action.</div></div>
+<figure><div class="video"><iframe src="https://www.youtube-nocookie.com/embed/D0-EKAniXkY?start=2104&amp;end=2833&amp;rel=0" title="TurtleTag demo day talk and demo" loading="lazy" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div><figcaption>Our demo day talk and demo: why we built TurtleTag and how it works. The player runs 35:04 to 47:13 of the class showcase recording. <a href="https://www.youtube.com/watch?v=D0-EKAniXkY&amp;t=2104s">Watch on YouTube</a>.</figcaption></figure>
 </div>
 </div>
-</div>
+
+<h3>How well it worked</h3>
+<ul>
+<li><b>Pursuit worked best.</b> Chasing turned out far easier than escaping, so we capped Tyler at 0.16 m/s when pursuing, against 0.20 m/s for the evader, to keep matches competitive.</li>
+<li><b>Evasion is effective but beatable.</b> The score grid keeps Tyler out of corners and heading for space he can reach first. It is a heuristic, though, and a skilled driver can exploit its local maxima.</li>
+<li><b>Smooth driving took two fixes.</b> Restarting each new speed profile from rest kept Tyler crawling, and the evasion goal flipped between near-equal cells on sensor noise. Carrying speed across replans and making the chosen cell sticky fixed both.</li>
+<li><b>Odometry is the main limit.</b> Drift builds up over a match and shifts the virtual arena off the tape, which is the largest source of error in perception and in staying inside the arena.</li>
+</ul>
 </div></section>
 
 <style>
@@ -370,6 +377,7 @@ $$P_1=P_0+h\,e(\theta_0),\quad P_2=P_3-h\,e(\theta_g),\quad h=\tfrac{1}{3}\lVert
 <div><em class="y">Met</em><span>Drive smoothly within wheel, speed and turn-rate limits.</span></div>
 <div><em class="y">Met</em><span>Full game: countdown, head starts, scoring, clock, end-of-game spin and reset.</span></div>
 <div><em class="y">Met</em><span>Stay in the arena: paths are clipped at the walls.</span></div>
+<div><em class="y">Met</em><span>Fail safe: every node stops the robot on stale, missing or invalid data.</span></div>
 </div>
 </div>
 <div>
@@ -382,6 +390,18 @@ $$P_1=P_0+h\,e(\theta_0),\quad P_2=P_3-h\,e(\theta_g),\quad h=\tfrac{1}{3}\lVert
 </ul>
 </div>
 </div>
+<div class="two">
+<div>
+<h3>Flaws and hacks</h3>
+<ul>
+<li><b>The hat is a perception hack.</b> A bare TurtleBot is a small, sparse LiDAR target, so we gave the opponent a bigger one.</li>
+<li><b>The arena must be empty.</b> Perception treats every in-arena LiDAR point as the opponent, so a foot or a bag inside the tape corrupts the estimate.</li>
+<li><b>The estimate sits off-centre.</b> The LiDAR sees only the near surface of the opponent, so the median of those points is not the robot’s true centre.</li>
+<li><b>The arena lives in odometry.</b> A careless start placement shifts the whole arena, and drift moves it further as the match goes on.</li>
+<li><b>No obstacle avoidance during play.</b> Paths are checked only against the arena walls. Only the return-home drive checks LiDAR for obstacles.</li>
+<li><b>The pursuer is slowed on purpose.</b> We balanced the game with a speed cap rather than by making the evader smarter.</li>
+</ul>
+</div>
 <div>
 <h3>With more time</h3>
 <ul>
@@ -391,6 +411,7 @@ $$P_1=P_0+h\,e(\theta_0),\quad P_2=P_3-h\,e(\theta_g),\quad h=\tfrac{1}{3}\lVert
 <li>Support arenas of other shapes.</li>
 <li>Run fully autonomous matches: two Tylers playing each other.</li>
 </ul>
+</div>
 </div>
 </div></section>
 
@@ -428,11 +449,31 @@ $$P_1=P_0+h\,e(\theta_0),\quad P_2=P_3-h\,e(\theta_g),\quad h=\tfrac{1}{3}\lVert
 <a href="https://github.com/leena1122/TurtleTag/blob/main/src/tag_game/launch/tag_test.launch.py"><b>Launch file</b><span>tag_test.launch.py with all tunable arguments</span></a>
 </div>
 
-<!-- CAD models: to be added -->
+<h3>Code we wrote</h3>
+<p>All of our code is one ROS 2 Python package, <code>tag_game</code>. We wrote no URDFs; the robots use the standard TurtleBot3 model that bringup loads.</p>
+<div class="scroll"><table class="stack files">
+<thead><tr><th>File</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><a href="https://github.com/leena1122/TurtleTag/blob/main/src/tag_game/tag_game/sense_opponent.py"><code>sense_opponent.py</code></a></td><td>Perception: keeps the LiDAR points inside the arena and publishes their median as the opponent’s position, plus the range to it.</td></tr>
+<tr><td><a href="https://github.com/leena1122/TurtleTag/blob/main/src/tag_game/tag_game/path_planning_node.py"><code>path_planning_node.py</code></a></td><td>Planning: pursuit and evasion goals, Bézier paths, clipping at the walls and the speed profile.</td></tr>
+<tr><td><a href="https://github.com/leena1122/TurtleTag/blob/main/src/tag_game/tag_game/actuation_node.py"><code>actuation_node.py</code></a></td><td>Control: point-offset tracking within speed limits, the end-of-game spin and the return-home drive.</td></tr>
+<tr><td><a href="https://github.com/leena1122/TurtleTag/blob/main/src/tag_game/tag_game/game_node.py"><code>game_node.py</code></a></td><td>Referee: game state machine, roles, score, clock and terminal scoreboard.</td></tr>
+<tr><td><a href="https://github.com/leena1122/TurtleTag/blob/main/src/tag_game/tag_game/common.py"><code>common.py</code></a></td><td>Rules several nodes share: who may move in each game state, and the end-of-game spin timing.</td></tr>
+<tr><td><a href="https://github.com/leena1122/TurtleTag/blob/main/src/tag_game/tag_game/human_teleop.py"><code>human_teleop.py</code></a></td><td>Hold-to-drive keyboard teleop for the human robot that obeys the referee.</td></tr>
+<tr><td><a href="https://github.com/leena1122/TurtleTag/blob/main/src/tag_game/tag_game/mock_range_publisher.py"><code>mock_range_publisher.py</code></a></td><td>Fakes the opponent range so the referee can be tested on a laptop with no robots.</td></tr>
+<tr><td><a href="https://github.com/leena1122/TurtleTag/blob/main/src/tag_game/launch/tag_test.launch.py"><code>tag_test.launch.py</code></a></td><td>Starts the stack with 16 tunable arguments, the scoreboard name and optional rosbag recording.</td></tr>
+</tbody></table></div>
+
+<h3 id="cad">CAD models</h3>
+<p>We designed no custom parts. The one part we made is the opponent’s top hat, 3D-printed from a community model.</p>
+<div class="links">
+<a href="https://grabcad.com/library/top-hat-design-solidworks-1"><b>Top hat (GrabCAD)</b><span>Credit: a community model on GrabCAD, not our design. We downloaded its STL and 3D-printed the hat.</span></a>
+<a href="https://cad.onshape.com/documents/4b96d34c35838744adbee0b6/w/6fb05e5631af33d0852add1d/e/eaac5f83d665dfca772fe805?renderMode=0&amp;uiState=6b247a8ec7f9fc6c4d89e7d9"><b>TurtleBot3 Burger (Onshape)</b><span>Our copy of the ROBOTIS TurtleBot3 Burger model, with the top hat part</span></a>
+</div>
 
 <h3>Data sheets</h3>
 <div class="links">
-<a href="https://emanual.robotis.com/docs/en/platform/turtlebot3/features/"><b>TurtleBot</b><span>Specifications, dimensions and components (ROBOTIS e-Manual)</span></a>
+<a href="https://emanual.robotis.com/docs/en/platform/turtlebot3/features/"><b>TurtleBot3 Burger</b><span>Specifications, dimensions and components (ROBOTIS e-Manual)</span></a>
 <a href="https://emanual.robotis.com/docs/en/platform/turtlebot3/appendix_lds_01/"><b>LDS-01 LiDAR</b><span>360° laser distance sensor (check which LDS version your robots carry)</span></a>
 <a href="https://emanual.robotis.com/docs/en/dxl/x/xl430-w250/"><b>Dynamixel XL430-W250</b><span>Wheel actuators</span></a>
 <a href="https://emanual.robotis.com/docs/en/parts/controller/opencr10/"><b>OpenCR 1.0</b><span>Motor and sensor control board</span></a>
@@ -453,12 +494,6 @@ footer{border-top:1px solid var(--line);padding:24px max(5vw,16px);font-size:14p
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
 <script>
 {
-const base='https://github.com/leena1122/TurtleTag/blob/main/src/tag_game/';
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const tb=document.querySelector('.files tbody');
-if(tb&&typeof files!=='undefined')tb.innerHTML=files.map(([f,d,n])=>{
-  const link=f.includes(',')?esc(f):`<a href="${base+esc(f)}"><code>${esc(f.split('/').pop())}</code></a>`;
-  return `<tr><td>${link}</td><td>${esc(d)}</td><td>${n??''}</td></tr>`}).join('');
 try{renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true}],throwOnError:false})}catch(e){}
 }
 </script>
