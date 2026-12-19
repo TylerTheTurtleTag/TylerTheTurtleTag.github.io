@@ -72,8 +72,8 @@ section .eq{font-size:clamp(.88rem,1.5vw,1.04rem);padding:12px 10px;scrollbar-wi
 .schematic svg text{font-family:Inter,system-ui,sans-serif}
 .flowchart-wrap{overflow:auto;scrollbar-width:thin}
 .flowchart-wrap .illustration{min-width:840px}
-#implementation .stack th,#results .stack th{background:var(--tapeband);color:var(--ink)}
-#implementation .stack td,#results .stack td{font-size:15.5px}
+#implementation .stack th,#advanced .stack th{background:var(--tapeband);color:var(--ink)}
+#implementation .stack td,#advanced .stack td{font-size:15.5px}
 .stack th{letter-spacing:.005em}
 #implementation .software{grid-template-columns:minmax(0,1.24fr) minmax(0,1fr);gap:24px}
 .software .stack{table-layout:fixed}
@@ -85,13 +85,21 @@ section .eq{font-size:clamp(.88rem,1.5vw,1.04rem);padding:12px 10px;scrollbar-wi
 .summary-table td:first-child,.tests td:first-child{font-weight:600}
 .summary-table td:first-child{width:24%}
 .summary-table td:nth-child(2){width:27%;font-variant-numeric:tabular-nums}
-#advanced,.experiment-results,.replay{margin:32px 0;border-block:1px solid var(--gridline);padding:28px 0}
-#advanced h3,.experiment-results h3,.replay h3{margin:4px 0 12px}
-#advanced h4,#results h4{font:700 1.13rem/1.3 "Space Grotesk",sans-serif;margin:1.1em 0 .2em}
+.replay{margin:32px 0;border-block:1px solid var(--gridline);padding:28px 0}
+.replay h3{margin:4px 0 12px}
+#advanced h4{font:700 1.13rem/1.3 "Space Grotesk",sans-serif;margin:1.1em 0 .2em}
 #advanced h4+p{margin-top:.35em}
 .label{display:block;color:var(--tape);font-size:14px;font-weight:700;letter-spacing:.09em;text-transform:uppercase}
 #advanced figure{margin:auto 0}
-#advanced .lede{max-width:85ch}
+#advanced{border-block-end:1px solid var(--gridline)}
+#advanced h2{margin-top:6px;text-wrap:balance}
+#advanced .planner-note{border-inline-start:4px solid var(--tape);background:var(--tapeband);padding:clamp(16px,2vw,24px)}
+#advanced .planner-note p{max-width:90ch;margin:0;text-wrap:pretty}
+#advanced .planner-note strong{display:block;font-size:clamp(1.05rem,1.65vw,1.22rem);line-height:1.4;margin-bottom:6px}
+#advanced .lede{max-width:85ch;margin-block:8px 0}
+#advanced .prototype-heading{margin:28px 0 0}
+#advanced .experiment-results{border-block-start:1px solid var(--gridline);padding-top:26px;margin-top:16px}
+#advanced .experiment-results h3{margin-top:4px}
 #advanced .study-notes{max-width:96ch;margin-bottom:0}
 #results .demo{grid-template-columns:1.3fr 1fr;gap:clamp(20px,3vw,42px)}
 #video{scroll-margin-top:8px}
@@ -109,11 +117,10 @@ section .eq{font-size:clamp(.88rem,1.5vw,1.04rem);padding:12px 10px;scrollbar-wi
 .chart-row.before i{background:light-dark(#74848a,#98a6ac)}
 .chart-row b{font-variant-numeric:tabular-nums}
 .replay-chart figcaption{border-top:1px solid var(--line);padding-top:12px;margin-top:20px}
-#results .experiment-results{border:0;margin-bottom:0;padding:0}
-#results .experiment-results .stack{background:var(--bg)}
 .tests td:first-child{width:21%}
 .tests td:nth-child(2){width:42%}
-#results .experiment-results p{max-width:93ch}
+#advanced .experiment-results p{max-width:93ch}
+#advanced .experiment-results p:last-child{margin-bottom:0}
 .report-detail{border-block-start:1px solid var(--line);padding-block:14px}
 .report-detail summary{font-weight:650;cursor:pointer;color:var(--tape)}
 .report-detail pre{margin-block:10px;background:var(--panel);padding:15px;border-radius:8px;font-size:14px}
@@ -206,7 +213,7 @@ nav .scroll a:hover,nav .scroll a:focus-visible{background:var(--tapeband)}
 <nav aria-label="Project sections"><div class="wrap">
 <a class="brand" href="#top">TurtleTag</a>
 <div class="scroll">
-<a href="#intro">Introduction</a><a href="#play">Play</a><a href="#design">Design</a><a href="#implementation">Implementation</a><a href="#advanced">Planning experiments</a><a href="#results">Results</a><a href="#conclusion">Conclusion</a><a href="#team">Team</a><a href="#materials">Materials</a>
+<a href="#intro">Introduction</a><a href="#play">Play</a><a href="#design">Design</a><a href="#implementation">Implementation</a><a href="#results">Results</a><a href="#advanced">Future work</a><a href="#conclusion">Conclusion</a><a href="#team">Team</a><a href="#materials">Materials</a>
 </div></div></nav>
 
 <style>
@@ -955,7 +962,7 @@ function init(root) {
 </div>
 
 <h3 id="settings">Demo Day parameters</h3>
-<p>These values describe the final configuration. The <a href="#trials">earlier planner trials</a> used a smaller field and a different tag threshold.</p>
+<p>These values describe the final configuration. The <a href="#trials">first prototype tests</a> used a smaller field and a different tag threshold.</p>
 <div class="scroll"><table class="stack summary-table">
 <thead><tr><th scope="col">Parameter</th><th scope="col">Demo Day setting</th><th scope="col">Meaning</th></tr></thead>
 <tbody>
@@ -1039,6 +1046,7 @@ function init(root) {
 
 <div class="node">
 <div>
+<span class="label">Demo Day planner</span>
 <h3>Pursuit planning</h3>
 <div class="file">path_planning_node.py · calculate_goal(), bezier_waypoints()</div>
 <p>We aim toward the latest opponent estimate. The target lies up to 0.50 m ahead, leaving a 0.10 m standoff for a nearby opponent. Tyler holds if there is no forward distance left. A cubic Bézier curve starts along the current heading and ends along the desired heading. The planner constructs the axle path first, then shifts the reference point 8 cm forward.</p>
@@ -1059,6 +1067,7 @@ function init(root) {
 <div class="node flip">
 <figure><div class="pic"><img loading="lazy" src="img/evasion-grid.png" alt="Blue cells lie closer to Tyler than to the opponent. A star marks the selected escape target."></div><figcaption>Darker blue indicates a higher escape score among eligible cells. The star marks the preferred cell.</figcaption></figure>
 <div>
+<span class="label">Demo Day planner</span>
 <h3>Evasion planning</h3>
 <div class="file">path_planning_node.py · safe_region_goal()</div>
 <p>Driving straight away can leave Tyler facing a wall. We sample cells about 5 cm apart, keeping them at least 4 cm from the walls. Tyler considers cells closer to him than to his opponent. Each score rewards distance from the opponent, penalizes corners and slightly favors a smaller turn.</p>
@@ -1197,17 +1206,77 @@ function init(root) {
 <li><div><b>Tag.</b> Below 0.30 m during active play, the pursuer scores. The player who was tagged becomes the pursuer. Play resumes after separation and the head start.</div></li>
 <li><div><b>Finish.</b> At 0:00 both robots spin and the terminal shows the winner and tags. Use <code>start</code> to play again or <code>reset</code> to send Tyler home.</div></li>
 </ol>
-<section id="advanced" aria-labelledby="advanced-title">
-<span class="label">Before Demo Day · Experimental branch</span>
-<h3 id="advanced-title">Can Tyler anticipate a turn?</h3>
-<p class="lede">A cell might be closer to Tyler, yet take longer to reach if he has to turn around. We tried predicting where both robots could go over the next three seconds. We wanted Tyler to cut off an escape route in pursuit and avoid getting trapped in a corner during evasion.</p>
+</div></section>
+
+<style>
+#results{background:var(--panel)}
+.video{aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#000}.video iframe{display:block;width:100%;height:100%;border:0}
+</style>
+<section class="band" id="results"><div class="wrap">
+<h2>Results</h2>
+<div class="two demo">
+<div id="video">
+<figure>
+<div class="video">
+<iframe src="https://www.youtube-nocookie.com/embed/pCiCPb0Cpv4?rel=0" title="TurtleTag gameplay with Tyler and a human driver" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+</div>
+<figcaption>Our gameplay video (2:23). Follow the top hat to track the human driver. When Tyler gets close enough to score, look for his turn away from the other robot. <a href="https://youtu.be/pCiCPb0Cpv4">Watch on the TurtleTag channel</a>.</figcaption>
+</figure>
+</div>
+<div class="observations">
+<span class="label">Physical robots · Demo Day planner</span>
+<h3 style="margin-top:6px">What to watch for</h3>
+<ul>
+<li><b>Pursuit.</b> Tyler follows the opponent’s latest position, turning first if the target is far behind him.</li>
+<li><b>A tag.</b> During active play the pursuer scores below 0.30 m. If Tyler scores, he starts evading. If the driver scores, Tyler waits for separation and a head start before chasing.</li>
+<li><b>Escape.</b> Watch where the robots are pointing as they approach a wall. A quick turn can cut off Tyler’s preferred route.</li>
+</ul>
+</div>
+</div>
+
+<h3>What we learned on the floor</h3>
+<ul>
+<li><b>Pursuit was easier.</b> We limited whichever robot was pursuing to 0.16 m/s and allowed the evader 0.20 m/s. A driver could still steer Tyler toward a wall and cut off an escape.</li>
+<li><b>Replanning could slow Tyler down.</b> Starting each speed profile at rest kept Tyler crawling. Carrying speed into the next profile helped him maintain forward motion.</li>
+<li><b>The taped boundary moved in Tyler’s estimate.</b> As odometry drifted, the planner could accept a path that put part of the chassis past the tape.</li>
+</ul>
+<div class="two replay" id="replay">
+<div>
+<span class="label">Offline replay · Demo Day planner</span>
+<h3>Why did Tyler keep turning around?</h3>
+<p>Two escape targets could have nearly equal scores. Changes of just 1–3 cm in the opponent estimate could send Tyler’s goal swinging by about 150°. We added a small cost for turning and kept the previous target unless a better cell cleared the score margin.</p>
+<p>In one replay, large goal changes fell from 19 to 4, a 79% reduction. The count measures changes in the <em>chosen direction</em>. It does not measure the number of escapes or actual turns on the floor.</p>
+</div>
+<figure class="replay-chart">
+<strong>Goal changes greater than 90°</strong>
+<div class="chart-row before">Original<span><i style="width:95%"></i></span><b>19</b></div>
+<div class="chart-row">Revised<span><i style="width:20%"></i></span><b>4</b></div>
+<figcaption>The two runs use the same recorded inputs. The revised planner adds a turn cost and keeps its previous goal when the scores are close.</figcaption>
+</figure>
+</div>
+<details class="report-detail">
+<summary>Trace a tag in the browser simulation</summary>
+<p>In our stationary-driver test (seed 7), Tyler’s estimated range fell to 0.27 m at 20.51 s of simulated time, including the countdown. He scored, took a 1–0 lead and switched to evasion. The referee held the new pursuer until the robots separated and Tyler had a head start.</p>
+<p>We sampled the modeled body every 0.01 s during active evasion through 60 s. Its smallest clearance from the virtual boundary was 3.7 cm in this run. In the <a href="#play">interactive game</a>, turn on <b>Show Tyler’s view</b> and leave the controls alone to see the role change. Timing can vary with the simulated scan noise.</p>
+<p>All 25 <a href="#simulation-code">simulator checks</a> passed, covering game rules, tracking and reset. The simulated pose does not accumulate wheel odometry drift, so this example cannot establish physical boundary accuracy.</p>
+</details>
+</div></section>
+
+<section class="band" id="advanced" aria-labelledby="advanced-title"><div class="wrap">
+<span class="label">Tested only · Never deployed</span>
+<h2 id="advanced-title">Future work in path planning</h2>
+<div class="planner-note">
+<p><strong>Advanced Planner 1 and Advanced Planner 2 ran only in development tests.</strong> Neither controlled Tyler on Demo Day or in the browser game. In both, our reactive planner generated Bézier paths toward the opponent’s latest position or an escape target chosen from a grid.</p>
+</div>
+<h3 class="prototype-heading">Can Tyler anticipate a turn?</h3>
+<p class="lede">A nearby escape route can take longer to reach if Tyler has to turn around first. We tested whether predicting the next three seconds of motion could help Tyler cut off an opponent in pursuit or avoid a corner in evasion.</p>
 <div class="two">
 <div>
 <h4>Advanced Planner 1</h4>
 <p>We sampled forward speed and turn rate for two successive stages of a maneuver. For each candidate we simulated Tyler’s motion, checked both wheel speeds and tested the robot’s footprint against the walls.</p>
 <p>LiDAR gives us a position estimate without a reliable heading. We considered six possible responses from the other robot. It could continue, stop, turn 45° left or right, reverse, or react to Tyler by chasing or fleeing. In pursuit we favored an earlier predicted tag. In evasion we favored paths that kept the robots apart and left room to turn.</p>
 <h4>Advanced Planner 2</h4>
-<p>On hardware, repeated planning could keep postponing the first forward move. We carried the unused part of the previous plan into the next search, rewarded early motion and penalized abrupt command changes. We also filtered angular velocity readings outside the robot’s physical range.</p>
+<p>In hardware tests, Advanced Planner 1 sometimes replanned before Tyler started moving. To reduce that hesitation, we carried the unused part of the previous plan into the next search, rewarded early motion and penalized abrupt command changes. We also filtered angular velocity readings outside the robot’s physical range.</p>
 </div>
 <figure><div class="schematic">
 <svg class="illustration" viewBox="0 0 520 385" role="img" aria-labelledby="forecast-title forecast-description">
@@ -1242,11 +1311,11 @@ function init(root) {
     <path d="M249 335H287" stroke-width="3" stroke-dasharray="7 5" stroke="#27639a"/><text x="297" y="341">Opponent motion</text>
     <rect x="23" y="359" width="12" height="12" fill="#27639a"/><text x="46" y="371">Opponent stops at the current location</text>
   </g>
-</svg></div><figcaption>Predictive pursuit, illustrated. Each candidate is evaluated against several opponent responses. The curves are a schematic of that decision, independent of the recorded games.</figcaption></figure>
+</svg></div><figcaption>The prototypes compared each candidate path with several possible moves by the opponent. These curves illustrate the prediction step.</figcaption></figure>
 </div>
-<p class="study-notes">We adapted ideas from <a href="#papers">velocity sampling and predictive pursuit</a>. Our search compared a limited set of trajectories. Based on the <a href="#trials">test results</a>, we chose the simpler Bézier and grid planner for Demo Day. The browser game uses that same approach.</p>
+<p class="study-notes">We adapted ideas from <a href="#papers">velocity sampling and predictive pursuit</a>. Our <a href="#trials">prototype tests</a> showed how often Tyler paused to turn and where we need more hardware data.</p>
 <details class="report-detail" style="margin-top:18px">
-<summary>How we estimated who could reach an escape route first</summary>
+<summary>How Advanced Planner 2 estimated who could reach an escape route first</summary>
 <p>From the end of each predicted path, Advanced Planner 2 estimates how long Tyler needs to turn and drive to a candidate cell. For the opponent, we use the closest predicted endpoint and count only the distance needed to get within tagging range.</p>
 <div class="eq">
 <div class="formula" data-tex="T_T \approx d_T/v_T + |\Delta\theta|/\omega_T">T<sub>T</sub> ≈ d<sub>T</sub>/v<sub>T</sub> + |Δθ|/ω<sub>T</sub></div>
@@ -1254,75 +1323,20 @@ function init(root) {
 </div>
 <p>The distances <i>d</i> are in meters, Δθ is Tyler’s heading error in radians, <i>v</i> is forward speed, ω<sub>T</sub> is nominal turn rate and <i>r</i><sub>tag</sub> is the tag radius. A positive margin <i>T</i><sub>O</sub> − <i>T</i><sub>T</sub> favors Tyler. The score rewards a large margin and multiple reachable exits. This estimate ignores acceleration and gives the opponent the benefit of instant turning.</p>
 </details>
-</section>
-</div></section>
-
-<style>
-#results{background:var(--panel)}
-.video{aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#000}.video iframe{display:block;width:100%;height:100%;border:0}
-</style>
-<section class="band" id="results"><div class="wrap">
-<h2>Results</h2>
-<div class="two demo">
-<div id="video">
-<figure>
-<div class="video">
-<iframe src="https://www.youtube-nocookie.com/embed/pCiCPb0Cpv4?rel=0" title="TurtleTag gameplay with Tyler and a human driver" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-</div>
-<figcaption>Our gameplay video (2:23). Follow the top hat to track the human driver. When Tyler gets close enough to score, look for his turn away from the other robot. <a href="https://youtu.be/pCiCPb0Cpv4">Watch on the TurtleTag channel</a>.</figcaption>
-</figure>
-</div>
-<div class="observations">
-<span class="label">Physical robots</span>
-<h3 style="margin-top:6px">What to watch for</h3>
-<ul>
-<li><b>Pursuit.</b> Tyler follows the opponent’s latest position, turning first if the target is far behind him.</li>
-<li><b>A tag.</b> During active play the pursuer scores below 0.30 m. If Tyler scores, he starts evading. If the driver scores, Tyler waits for separation and a head start before chasing.</li>
-<li><b>Escape.</b> Watch where the robots are pointing as they approach a wall. A quick turn can cut off Tyler’s preferred route.</li>
-</ul>
-</div>
-</div>
-
-<h3>What we learned on the floor</h3>
-<ul>
-<li><b>Pursuit was easier.</b> We limited whichever robot was pursuing to 0.16 m/s and allowed the evader 0.20 m/s. A driver could still steer Tyler toward a wall and cut off an escape.</li>
-<li><b>Replanning could slow Tyler down.</b> Starting each speed profile at rest kept Tyler crawling. Carrying speed into the next profile helped him maintain forward motion.</li>
-<li><b>The taped boundary moved in Tyler’s estimate.</b> As odometry drifted, the planner could accept a path that put part of the chassis past the tape.</li>
-</ul>
-<div class="two replay" id="replay">
-<div>
-<span class="label">Offline replay · Demo Day planner</span>
-<h3>Why did Tyler keep turning around?</h3>
-<p>Two escape targets could have nearly equal scores. Changes of just 1–3 cm in the opponent estimate could send Tyler’s goal swinging by about 150°. We added a small cost for turning and kept the previous target unless a better cell cleared the score margin.</p>
-<p>In one replay, large goal changes fell from 19 to 4, a 79% reduction. The count measures changes in the <em>chosen direction</em>. It does not measure the number of escapes or actual turns on the floor.</p>
-</div>
-<figure class="replay-chart">
-<strong>Goal changes greater than 90°</strong>
-<div class="chart-row before">Original<span><i style="width:95%"></i></span><b>19</b></div>
-<div class="chart-row">Revised<span><i style="width:20%"></i></span><b>4</b></div>
-<figcaption>The two runs use the same recorded inputs. The revised planner adds a turn cost and keeps its previous goal when the scores are close.</figcaption>
-</figure>
-</div>
-<div class="experiment-results" id="trials">
-<span class="label">Earlier development tests</span>
-<h3>How the predictive planners performed</h3>
-<p>We tested <a href="#advanced">two experimental planners</a> before Demo Day. Our first hardware trials used a 1.5 × 2.0 m arena, a start at (0.20 m, 0.20 m, 0 rad), a 0.325 m tag threshold and speed limits of 0.10 or 0.20 m/s. These conditions differed from the <a href="#settings">final game</a>.</p>
+<section class="experiment-results" id="trials" aria-labelledby="trial-title">
+<span class="label">Development tests only</span>
+<h3 id="trial-title">What the prototype tests showed</h3>
+<p>We tested <a href="#advanced">both prototypes</a> before Demo Day. Neither planner ran in the final game. Our first hardware trials used a 1.5 × 2.0 m arena, a start at (0.20 m, 0.20 m, 0 rad), a 0.325 m tag threshold and speed limits of 0.10 or 0.20 m/s. The <a href="#settings">Demo Day settings</a> were different.</p>
 <div class="scroll"><table class="stack tests">
 <thead><tr><th scope="col">Test</th><th scope="col">Observation</th><th scope="col">What it told us</th></tr></thead>
 <tbody>
 <tr><td><b>Advanced Planner 1</b><br>Offline checks</td><td>All 23 targeted checks passed.</td><td>The planner handled the tested cases. We still needed to check motion on the robots.</td></tr>
-<tr><td><b>Advanced Planner 1</b><br>Hardware and recorded commands</td><td>About 140 s of recorded play included 10 tags across both players and no game ERROR transitions. All 2,792 logged commands met the modeled wheel limits.</td><td>At a 0.20 m/s limit, mean commanded speed was about 0.06 m/s. Tyler pivoted for about 21% of pursuit and 36% of evasion. Some plans stuttered or stalled.</td></tr>
+<tr><td><b>Advanced Planner 1</b><br>Hardware and recorded commands</td><td>In about 140 s of recorded testing, the two players scored 10 tags in total. The game never entered ERROR. All 2,792 logged commands met the modeled wheel limits.</td><td>At a 0.20 m/s limit, mean commanded speed was about 0.06 m/s. Tyler pivoted for about 21% of pursuit and 36% of evasion. Some plans stuttered or stalled.</td></tr>
 <tr><td><b>Advanced Planner 2</b><br>Replay and simulation</td><td>The filter rejected all 11 out-of-range angular velocity readings in the earlier log. All 10,000 randomized commands met the modeled wheel limits.</td><td>Modeled pursuit times fell and Tyler spent less time pivoting. These improvements still needed a full match on hardware.</td></tr>
 <tr><td><b>Advanced Planner 2</b><br>Hardware</td><td>We tested return home and one 360° rotation on a tag. People in the lab interfered with LiDAR tracking.</td><td>We could not compare full matches reliably. The experimental tag rotation is separate from the two turns at the end of the final game.</td></tr>
 </tbody></table></div>
-<p>After correcting an initial odometry calibration problem, we could play through role changes with the first planner. Its slow progress and the limited hardware testing of the second led us to keep the more predictable reactive planner for Demo Day.</p>
-</div>
-<details class="report-detail">
-<summary>Trace a tag in the browser simulation</summary>
-<p>In our stationary-driver test (seed 7), Tyler’s estimated range fell to 0.27 m at 20.51 s of simulated time, including the countdown. He scored, took a 1–0 lead and switched to evasion. The referee held the new pursuer until the robots separated and Tyler had a head start.</p>
-<p>We sampled the modeled body every 0.01 s during active evasion through 60 s. Its smallest clearance from the virtual boundary was 3.7 cm in this run. In the <a href="#play">interactive game</a>, turn on <b>Show Tyler’s view</b> and leave the controls alone to see the role change. Timing can vary with the simulated scan noise.</p>
-<p>All 25 <a href="#simulation-code">simulator checks</a> passed, covering game rules, tracking and reset. The simulated pose does not accumulate wheel odometry drift, so this example cannot establish physical boundary accuracy.</p>
-</details>
+<p><strong>Why we kept the reactive planner.</strong> After we corrected an odometry calibration issue, Advanced Planner 1 handled role changes in testing, but Tyler still moved slowly. We could not reliably compare full matches with Advanced Planner 2. We kept both prototypes out of the final system.</p>
+</section>
 </div></section>
 
 <style>
@@ -1348,7 +1362,7 @@ function init(root) {
 <h3 style="margin-top:0">Difficulties</h3>
 <ul>
 <li><b>Anticipation.</b> Tyler can chase a visible target, but a good driver can predict which side of a corner he will choose.</li>
-<li><b>Motion between plans.</b> Our first predictive planner passed offline checks yet sometimes hesitated on hardware. The <a href="#trials">recorded commands</a> showed how often Tyler stopped to turn.</li>
+<li><b>Prototype testing.</b> Advanced Planner 1 passed offline checks but sometimes hesitated during hardware tests. The <a href="#trials">recorded test commands</a> showed how often Tyler stopped to turn.</li>
 <li><b>Localization.</b> A shift in the estimated arena can bring a wall into the accepted scan region and throw off the opponent estimate.</li>
 <li><b>Debugging.</b> Overlapping checks and ambiguous warnings made it difficult to identify which node had stopped Tyler. Checking the active state alongside each command helps distinguish a planned hold from a tracking fault.</li>
 </ul>
